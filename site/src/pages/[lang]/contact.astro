@@ -1,0 +1,135 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LANGS, SITE } from '../../data/site';
+import type { Lang } from '../../data/site';
+import { CATEGORIES, PRODUCTS } from '../../data/products';
+import { UI, idx } from '../../i18n/ui';
+import FormScript from '../../components/FormScript.astro';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const i = idx(lang);
+const base = `/${lang}`;
+const other = lang === 'en' ? 'zh' : 'en';
+---
+<Base
+  lang={lang}
+  active="contact"
+  title={`${UI.contactTitle[i]} — McInter World Wide`}
+  description={UI.contactText[i]}
+  altPath={`/${other}/contact/`}
+>
+  <header class="pagehead">
+    <div class="wrap">
+      <div class="crumb"><a href={`${base}/`}>{UI.home[i]}</a> &nbsp;›&nbsp; <b>{UI.nav.contact[i]}</b></div>
+      <h1>{UI.contactTitle[i]}</h1>
+      <p>{UI.contactText[i]}</p>
+    </div>
+  </header>
+
+  <section class="s" style="padding-top:60px">
+    <div class="wrap">
+      <div class="ctiles">
+        <div class="ctile">
+          <h4>{UI.callUs[i]}</h4>
+          <a href={SITE.phoneHref}>{SITE.phone}</a>
+          <a href={`https://wa.me/${SITE.whatsapp}`} rel="noopener" style="color:var(--red)">{UI.whatsappUs[i]} →</a>
+        </div>
+        <div class="ctile">
+          <h4>{UI.emailUs[i]}</h4>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+        <div class="ctile">
+          <h4>{UI.reachAnytime[i]}</h4>
+          <p style="font-size:15px;font-weight:500;color:var(--muted)">{SITE.reachUs[lang]}</p>
+        </div>
+        <div class="ctile">
+          <h4>{UI.globalReach[i]}</h4>
+          <p style="font-size:15px;font-weight:500;color:var(--muted)">{UI.sevenContinents[i]}</p>
+        </div>
+      </div>
+
+      <div class="split split-form">
+        <!-- 提交：拼成 WhatsApp 消息发给公司号码（见 FormScript.astro） -->
+        <form class="formcard f" data-enquiry data-subject={lang === 'en' ? 'Website enquiry' : '网站询价'}>
+          <div class="frow">
+            <div>
+              <label for="c-name">{UI.formName[i]} <i>*</i></label>
+              <input id="c-name" name="name" required />
+            </div>
+            <div>
+              <label for="c-company">{UI.formCompany[i]}</label>
+              <input id="c-company" name="company" />
+            </div>
+          </div>
+          <div class="frow">
+            <div>
+              <label for="c-phone">{UI.formPhone[i]} <i>*</i></label>
+              <input id="c-phone" name="phone" type="tel" required />
+            </div>
+            <div>
+              <label for="c-email">{UI.formEmail[i]}</label>
+              <input id="c-email" name="email" type="email" />
+            </div>
+          </div>
+          <div class="frow frow-1">
+            <div>
+              <label for="c-product">{UI.formInterest[i]}</label>
+              <select id="c-product" name="product">
+                <option value="">{UI.allProducts[i]}</option>
+                {CATEGORIES.map((c) => (
+                  <optgroup label={c.name[lang]}>
+                    {PRODUCTS.filter((p) => p.category === c.id).map((p) => (
+                      <option value={p.slug}>{p.code} — {p.name[lang]}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div class="frow frow-1">
+            <div>
+              <label for="c-msg">{UI.formMessage[i]}</label>
+              <textarea id="c-msg" name="message" placeholder={lang === 'en' ? 'Machine model, current oil, quantity needed…' : '机械型号、现用油品、所需数量…'}></textarea>
+            </div>
+          </div>
+          <button class="btn btn-r" type="submit">{UI.sendMessage[i]}</button>
+          <p class="formnote" role="status" aria-live="polite">{UI.formHint[i]}</p>
+        </form>
+
+        <div>
+          <!-- 公司资料，全部取自 mcinterworldwide.com -->
+          <div class="infocard">
+            <img src="/images/brand/mcinter-worldwide.png" alt={SITE.name} height="72" />
+            <p class="tag">{SITE.tagline[lang]}</p>
+            <dl>
+              <dt>{UI.registeredName[i]}</dt><dd>{SITE.legalName}</dd>
+              <dt>{UI.established[i]}</dt><dd>{lang === 'en' ? `${SITE.established} · Illinois, USA` : `${SITE.established} 年 · 美国 Illinois`}</dd>
+              <dt>{UI.technology[i]}</dt><dd>{UI.esterExpertise[i]}</dd>
+              <dt>{UI.ownBrand[i]}</dt><dd>{SITE.productBrand}</dd>
+            </dl>
+          </div>
+          <div class="expert" style="margin-top:24px">
+            <div>
+              <h3>{UI.needRecommendation[i]}</h3>
+              <p>{UI.needRecommendationText[i]}</p>
+            </div>
+            <a class="btn" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">{UI.whatsappUs[i]}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FormScript lang={lang} />
+
+  <script>
+    // 从产品页带过来的 ?product=slug 自动选中
+    const slug = new URLSearchParams(location.search).get('product');
+    const sel = document.getElementById('c-product') as HTMLSelectElement | null;
+    if (slug && sel) sel.value = slug;
+  </script>
+</Base>

@@ -1,0 +1,137 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Packshot from '../../../components/Packshot.astro';
+import { LANGS, SITE } from '../../../data/site';
+import type { Lang } from '../../../data/site';
+import { PRODUCTS, CATEGORIES, APPLICATIONS } from '../../../data/products';
+import { UI, idx } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => PRODUCTS.map((p) => ({ params: { lang, slug: p.slug }, props: { product: p } })));
+}
+
+const { product: p } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const i = idx(lang);
+const base = `/${lang}`;
+const other = lang === 'en' ? 'zh' : 'en';
+const cat = CATEGORIES.find((c) => c.id === p.category)!;
+const related = PRODUCTS.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 3);
+const specRows: [string, string | undefined][] = [
+  ['API', p.specs?.api],
+  ['ILSAC', p.specs?.ilsac],
+  ['SAE', p.specs?.sae],
+  ['ACEA', p.specs?.acea],
+  ['JASO', p.specs?.jaso],
+  ['NLGI', p.specs?.nlgi],
+];
+---
+<Base
+  lang={lang}
+  active="products"
+  title={`${p.code} ${p.name[lang]} — McInter World Wide`}
+  description={p.summary[lang]}
+  altPath={`/${other}/products/${p.slug}/`}
+>
+  <div class="wrap">
+    <div class="pd">
+      <div class="gallery">
+        <Packshot product={p} lang={lang} height={400} />
+      </div>
+      <div>
+        <div class="crumb" style="margin-bottom:14px">
+          <a href={`${base}/`}>{UI.home[i]}</a> &nbsp;›&nbsp;
+          <a href={`${base}/products/`}>{UI.nav.products[i]}</a> &nbsp;›&nbsp;
+          <a href={`${base}/products/?cat=${p.category}`}>{cat.name[lang]}</a>
+        </div>
+        <img src="/images/brand/tl-lubricants.png" alt="TL Lubricants" height="52" style="height:52px;width:auto;display:block;margin-bottom:12px" />
+        {p.line && <div class="line">{p.line}</div>}
+        {p.hot && <div class="badges" style="margin:0 0 10px"><span class="hot">{UI.bestSeller[i]}</span></div>}
+        <h1>{p.code}</h1>
+        <div class="lead">{p.name[lang]}</div>
+        <p style="color:var(--muted);font-size:17px;margin-bottom:26px">{p.summary[lang]}</p>
+
+        <div class="buyrow" style="margin-bottom:34px">
+          <a class="btn btn-r arrow" href={`${base}/contact/?product=${p.slug}`}>{UI.enquireProduct[i]}</a>
+          <a class="btn btn-n" href={`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`${p.code} — ${p.name[lang]}`)}`} rel="noopener">
+            {UI.whatsappUs[i]}
+          </a>
+        </div>
+
+        {specRows.some(([, v]) => v) && (
+          <div class="blk">
+            <h3>{UI.specifications[i]}</h3>
+            <table class="spectable">
+              {p.productCode && (
+                <tr><th>{UI.productCode[i]}</th><td>{p.productCode}</td></tr>
+              )}
+              {specRows.filter(([, v]) => v).map(([k, v]) => (
+                <tr><th>{k}</th><td>{v}</td></tr>
+              ))}
+            </table>
+          </div>
+        )}
+
+        {p.features && p.features.length > 0 && (
+          <div class="blk">
+            <h3>{UI.keyFeatures[i]}</h3>
+            <ul>{p.features.map((f) => <li>{f[lang]}</li>)}</ul>
+          </div>
+        )}
+
+        {p.dosage && (
+          <div class="blk">
+            <h3>{UI.dosage[i]}</h3>
+            <p style="color:var(--text)">{p.dosage[lang]}</p>
+          </div>
+        )}
+
+        {p.packs.length > 0 && (
+          <div class="blk">
+            <h3>{UI.packaging[i]}</h3>
+            <div class="pillrow">{p.packs.map((k) => <span>{k[lang]}</span>)}</div>
+            {p.packs.some((k) => k.img) && (
+              <div class="packimgs">
+                {p.packs.filter((k) => k.img).map((k) => (
+                  <figure>
+                    <img src={`/images/products/${k.img}`} alt={k[lang]} height="120" loading="lazy" decoding="async" />
+                    <figcaption>{k[lang]}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div class="blk">
+          <h3>{UI.suitableFor[i]}</h3>
+          <div class="pillrow">
+            {p.apps.map((a) => (
+              <a href={`${base}/products/?app=${a}`}><span>{APPLICATIONS.find((x) => x.id === a)!.name[lang]}</span></a>
+            ))}
+          </div>
+        </div>
+
+        {/* TODO[客户待提供] 技术数据表 PDF，到位后在这里放下载链接 */}
+      </div>
+    </div>
+  </div>
+
+  <section class="s" style="padding-top:60px">
+    <div class="wrap">
+      <div class="head">
+        <div><h2 style="font-size:32px">{UI.relatedProducts[i]}</h2></div>
+        <a class="btn btn-n arrow" href={`${base}/products/`}>{UI.backToProducts[i]}</a>
+      </div>
+      <div class="pgrid">
+        {related.map((r) => <ProductCard product={r} lang={lang} />)}
+        <div class="promo">
+          <h4>{UI.needRecommendation[i]}</h4>
+          <p>{UI.needRecommendationText[i]}</p>
+          <a class="btn btn-r arrow" href={`${base}/contact/`}>{UI.talkExpert[i]}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

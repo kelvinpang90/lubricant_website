@@ -1,0 +1,80 @@
+---
+// 产品图：有实拍图就用实拍图，没有的先用统一风格的示意图（TODO[客户待提供] 实拍图）
+import type { Product } from '../data/products';
+import type { Lang } from '../data/site';
+import { UI, idx } from '../i18n/ui';
+
+interface Props { product: Product; lang: Lang; height?: number }
+const { product, lang, height = 215 } = Astro.props;
+const i = idx(lang);
+
+const TONES: Record<string, [string, string]> = {
+  'engine-oils': ['#c9a227', '#8a6d10'],
+  'gear-oils': ['#7a7f87', '#3f444b'],
+  atf: ['#c2352b', '#7c1c16'],
+  additives: ['#2f7bd8', '#1b4f91'],
+  grease: ['#d7262e', '#8f1419'],
+  maintenance: ['#1ea5a0', '#0f6c69'],
+};
+const [c1, c2] = TONES[product.category];
+const shape = product.category === 'grease' ? 'tub' : product.category === 'engine-oils' ? 'jug' : 'bottle';
+const uid = product.slug;
+const short = product.code.replace(/^TL\s*/, 'TL');
+const labelFont = Math.min(0.26, 0.82 / Math.max(short.length - 1, 3) / 0.72);
+---
+{product.image ? (
+  <img src={`/images/products/${product.image}`} alt={`${product.code} — ${product.name[lang]}`} loading="lazy" decoding="async" height={height} />
+) : (
+  <figure style="margin:0;text-align:center" title={UI.imagePending[i]}>
+    <svg viewBox="0 0 200 220" height={height} role="img" aria-label={`${product.code} ${UI.imagePending[i]}`} xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id={`b-${uid}`} x1="0" x2="1">
+          <stop offset="0" stop-color="#0d0d0f" /><stop offset=".35" stop-color="#3a3d42" />
+          <stop offset=".55" stop-color="#1b1c1f" /><stop offset="1" stop-color="#050505" />
+        </linearGradient>
+        <linearGradient id={`t-${uid}`} x1="0" x2="1">
+          <stop offset="0" stop-color={c1} /><stop offset="1" stop-color={c2} />
+        </linearGradient>
+        <radialGradient id={`s-${uid}`}>
+          <stop offset="0" stop-color="#000" stop-opacity=".3" /><stop offset="1" stop-color="#000" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      {shape === 'jug' && (
+        <g>
+          <ellipse cx="100" cy="212" rx="80" ry="8" fill={`url(#s-${uid})`} />
+          <path d="M40 60 Q40 44 56 44 L112 44 L126 22 L150 22 Q160 22 160 34 L160 200 Q160 210 150 210 L50 210 Q40 210 40 200 Z" fill={`url(#b-${uid})`} />
+          <path d="M132 44 L152 44 L152 110 L132 110 Z" fill="#000" opacity=".55" />
+          <rect x="118" y="8" width="30" height="16" rx="3" fill={`url(#t-${uid})`} />
+        </g>
+      )}
+      {shape === 'bottle' && (
+        <g>
+          <ellipse cx="100" cy="212" rx="52" ry="7" fill={`url(#s-${uid})`} />
+          <rect x="84" y="10" width="32" height="22" rx="3" fill={`url(#t-${uid})`} />
+          <path d="M86 32 L114 32 L114 46 Q148 58 148 88 L148 200 Q148 210 138 210 L62 210 Q52 210 52 200 L52 88 Q52 58 86 46 Z" fill={`url(#b-${uid})`} />
+        </g>
+      )}
+      {shape === 'tub' && (
+        <g>
+          <ellipse cx="100" cy="212" rx="84" ry="9" fill={`url(#s-${uid})`} />
+          <path d="M28 108 L172 108 L164 204 Q163 210 156 210 L44 210 Q37 210 36 204 Z" fill={`url(#b-${uid})`} />
+          <rect x="22" y="92" width="156" height="20" rx="4" fill={`url(#t-${uid})`} />
+        </g>
+      )}
+      <g transform={shape === 'jug' ? 'translate(50 92)' : shape === 'bottle' ? 'translate(58 98)' : 'translate(62 122)'}>
+        <rect width={shape === 'jug' ? 100 : shape === 'bottle' ? 84 : 76} height={shape === 'tub' ? 80 : shape === 'jug' ? 104 : 100} rx="4" fill="#fff" />
+        <rect width={shape === 'jug' ? 100 : shape === 'bottle' ? 84 : 76} height={(shape === 'tub' ? 80 : shape === 'jug' ? 104 : 100) * 0.2} rx="4" fill={`url(#t-${uid})`} />
+        <text
+          x={(shape === 'jug' ? 100 : shape === 'bottle' ? 84 : 76) / 2}
+          y={(shape === 'tub' ? 80 : shape === 'jug' ? 104 : 100) * 0.145}
+          text-anchor="middle" font-family="Arial Black, Arial" font-weight="900"
+          font-size={(shape === 'jug' ? 100 : shape === 'bottle' ? 84 : 76) * 0.072} fill="#fff">LUBRICANTS · USA</text>
+        <text
+          x={(shape === 'jug' ? 100 : shape === 'bottle' ? 84 : 76) / 2}
+          y={(shape === 'tub' ? 80 : shape === 'jug' ? 104 : 100) * 0.55}
+          text-anchor="middle" font-family="Arial Black, Arial" font-style="italic" font-weight="900"
+          font-size={(shape === 'jug' ? 100 : shape === 'bottle' ? 84 : 76) * labelFont} fill="#d7262e">{short}</text>
+      </g>
+    </svg>
+  </figure>
+)}

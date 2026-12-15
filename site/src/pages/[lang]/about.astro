@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LANGS, SITE, BRANDS } from '../../data/site';
+import type { Lang } from '../../data/site';
+import { PRODUCTS, CATEGORIES } from '../../data/products';
+import { UI, idx } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const i = idx(lang);
+const base = `/${lang}`;
+const other = lang === 'en' ? 'zh' : 'en';
+
+// 事实依据：mcinterworldwide.com 的 About 页（1979 年创立于美国 Illinois、与 Calumet 合作、
+// 合成多元醇酯经验 45 年+、产品品牌为 TL Lubricants / TrusynLube）。
+// TODO[客户待补充] 马来西亚这边的团队、厂房／仓储、认证等细节
+const story = {
+  en: [
+    'McInter World Wide was founded in Illinois, USA in 1979 and has spent more than four decades on one thing: lubricant-grade synthetic polyol esters and the high-performance oils built from them. Together with Calumet Specialty Products Partners, we formulate and manufacture engine oils, paraffin oils, greases, additives and maintenance chemicals — sold under our own TL Lubricants (TrusynLube) brand.',
+    'Over a third of machine parts wear out through friction. That is what our work targets: less friction, less wasted energy, less downtime. Every product we ship carries a technical data sheet, and our engine oils are licensed to current API service categories.',
+    'In Malaysia we serve workshops, fleet operators, factories and plantations directly and through our dealer network — with the product, the dosage and the service interval matched to the machine each customer actually runs.',
+  ],
+  zh: [
+    'McInter World Wide 1979 年创立于美国 Illinois，四十多年只做一件事：润滑级合成多元醇酯，以及以它为基础的高性能油品。我们与 Calumet Specialty Products Partners 合作，自主研发并生产引擎机油、石蜡油、润滑脂、添加剂与保养化学品，以自有品牌 TL Lubricants (TrusynLube) 销售。',
+    '机械零件有三分之一以上是被摩擦磨坏的。我们的工作就是针对这件事：更少摩擦、更少能量浪费、更少停机。每款出厂产品都附技术数据表，引擎机油通过现行 API 服务等级认证。',
+    '在马来西亚，我们通过直营与经销网络服务车行、车队、工厂与种植园——把产品、添加比例和保养周期，配到客户真正在用的那台机器上。',
+  ],
+};
+
+const points = [
+  { en: ['Made by us', 'Formulated and manufactured in-house, with batch traceability and a technical data sheet for every product.'], zh: ['自主生产', '自主配方、自主生产，批次可追溯，每款产品都有技术数据表。'] },
+  { en: ['Ester technology', 'Over 45 years in synthetic polyol esters — the base chemistry behind our fully synthetic range.'], zh: ['合成酯技术', '合成多元醇酯经验 45 年以上——这是我们全合成系列的基础配方技术。'] },
+  { en: ['Technical support', 'Advice on product selection, dosage and drain intervals — on site when you need it.'], zh: ['技术支持', '产品选型、添加比例与换油周期的建议，必要时可上门。'] },
+  { en: ['Dealer network', 'Tiered pricing, training and marketing support for resellers and workshops.'], zh: ['经销网络', '为经销商与车行提供阶梯价格、培训与市场支持。'] },
+];
+---
+<Base
+  lang={lang}
+  active="about"
+  title={`${UI.nav.about[i]} — McInter World Wide`}
+  description={UI.aboutIntro[i]}
+  altPath={`/${other}/about/`}
+>
+  <header class="pagehead">
+    <div class="wrap">
+      <div class="crumb"><a href={`${base}/`}>{UI.home[i]}</a> &nbsp;›&nbsp; <b>{UI.nav.about[i]}</b></div>
+      <h1>{UI.aboutTitle[i]}</h1>
+      <p>{UI.aboutIntro[i]}</p>
+    </div>
+  </header>
+
+  <section class="s">
+    <div class="wrap split">
+      <div class="prose">
+        <div class="kicker">{UI.ourStory[i]}</div>
+        <h2>{lang === 'en' ? 'Lubrication is not a commodity' : '润滑油不是普通商品'}</h2>
+        {story[lang].map((para) => <p>{para}</p>)}
+      </div>
+      <img src="/images/scene/warehouse-drums.jpg" alt={lang === 'en' ? 'Lubricant drums in the warehouse' : '仓库中的润滑油桶'} width="700" height="394" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h3>{UI.trustedTitle[i]}<br /><span>{UI.trustedTitle2[i]}</span></h3>
+      {SITE.stats.map((s) => (
+        <div class="n">
+          <b>{s.value}<small>{s.suffix}</small></b>
+          <span>{lang === 'en' ? s.en : s.zh}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.whyUs[i]}</div>
+          <h2>{lang === 'en' ? 'What you get when you buy from us' : '和我们合作，您得到什么'}</h2>
+        </div>
+      </div>
+      <div class="pts">
+        {points.map((pt) => (
+          <div class="pt2">
+            <h4>{pt[lang][0]}</h4>
+            <p>{pt[lang][1]}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="s" style="background:var(--ice)">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.ourBrands[i]}</div>
+          <h2>{lang === 'en' ? 'Our brands' : '我们的品牌'}</h2>
+        </div>
+        <a class="btn btn-n arrow" href={`${base}/products/`}>{UI.viewCatalogue[i]}</a>
+      </div>
+      <div class={`brandgrid${BRANDS.length === 1 ? ' single' : ''}`}>
+        {BRANDS.map((b) => (
+          <div class={`bcard${b.placeholder ? ' ph' : ''}`}>
+            {b.logo && <img class="blogo" src={`/images/brand/${b.logo}`} alt={b.name} height="46" />}
+            <b>{b.name}</b>
+            <span>{b.tagline[lang]}</span>
+            <div class="cnt">
+              {b.id === 'tl'
+                ? `${PRODUCTS.length} ${UI.products[i]} · ${CATEGORIES.length} ${lang === 'en' ? 'categories' : '个类别'}`
+                : lang === 'en' ? 'Product list to be provided' : '产品清单待提供'}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="dealer">
+    <div class="wrap">
+      <div>
+        <div class="kicker">{UI.dealerKicker[i]}</div>
+        <h2>{UI.dealerTitle[i]}</h2>
+        <p>{UI.dealerText[i]}</p>
+        <a class="btn btn-r arrow" href={`${base}/dealer/`}>{UI.applyNow[i]}</a>
+      </div>
+      <div class="steps">
+        <div class="step"><i>✓</i><h4>{lang === 'en' ? 'Protected territory' : '区域保护'}</h4><p>{lang === 'en' ? 'Your area stays yours.' : '您的区域由您独家经营。'}</p></div>
+        <div class="step"><i>✓</i><h4>{lang === 'en' ? 'Tiered pricing' : '阶梯价格'}</h4><p>{lang === 'en' ? 'Better margins as you grow.' : '销量越大，利润空间越高。'}</p></div>
+        <div class="step"><i>✓</i><h4>{lang === 'en' ? 'Training' : '产品培训'}</h4><p>{lang === 'en' ? 'Product and dosage training for your team.' : '为您的团队提供产品与用量培训。'}</p></div>
+        <div class="step"><i>✓</i><h4>{lang === 'en' ? 'Fast restock' : '快速补货'}</h4><p>{lang === 'en' ? 'Local stock, quick turnaround.' : '本地备货，补货迅速。'}</p></div>
+      </div>
+    </div>
+  </section>
+</Base>

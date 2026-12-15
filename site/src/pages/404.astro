@@ -1,0 +1,39 @@
+---
+// 双语 404：nginx 的 error_page 指向这里（/404.html）
+import '../styles/global.css';
+import '../styles/pages.css';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>404 — McInter World Wide</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
+    />
+  </head>
+  <body style="background:var(--navy);color:#fff;min-height:100vh;display:grid;place-items:center;text-align:center;padding:40px 0">
+    <div class="wrap">
+      <div style="font:800 clamp(72px,14vw,140px)/1 Sora,sans-serif;color:var(--red);letter-spacing:-.04em">404</div>
+      <h1 style="font-size:clamp(26px,4vw,40px);margin:10px 0 14px">
+        Page not found<br />
+        <span style="color:#7fa3cf;font-family:'Sora','Noto Sans SC',sans-serif">页面不存在</span>
+      </h1>
+      <p style="color:#c2cfdf;max-width:520px;margin:0 auto 34px">
+        The page you were looking for has moved or never existed.<br />
+        您访问的页面已移动或不存在。
+      </p>
+      <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+        <a class="btn btn-r arrow" href="/en/">English home</a>
+        <a class="btn btn-w" href="/zh/">中文首页</a>
+        <a class="btn btn-w" href="/en/products/">Products 产品</a>
+      </div>
+    </div>
+  </body>
+</html>

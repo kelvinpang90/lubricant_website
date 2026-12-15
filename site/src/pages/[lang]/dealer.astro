@@ -1,0 +1,165 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LANGS, SITE } from '../../data/site';
+import type { Lang } from '../../data/site';
+import { CATEGORIES } from '../../data/products';
+import { UI, idx } from '../../i18n/ui';
+import FormScript from '../../components/FormScript.astro';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const i = idx(lang);
+const base = `/${lang}`;
+const other = lang === 'en' ? 'zh' : 'en';
+
+const benefits = [
+  { en: ['Protected territory', 'We do not appoint a second dealer inside your agreed area.'], zh: ['区域保护', '在约定区域内不再委任第二家经销商。'] },
+  { en: ['Tiered dealer pricing', 'Your price improves as your volume grows — no renegotiation needed.'], zh: ['阶梯经销价', '销量增长，价格自动进入下一档，无需重新谈判。'] },
+  { en: ['Product & dosage training', 'We train your counter staff and mechanics so they can sell with confidence.'], zh: ['产品与用量培训', '为您的门市人员与技师提供培训，卖得明白、卖得有底气。'] },
+  { en: ['Point-of-sale materials', 'Posters, shelf talkers and product sheets for your shop.'], zh: ['门店物料', '海报、货架标识与产品单页，布置您的门店。'] },
+  { en: ['Fast restock', 'Local warehouse stock — no waiting on overseas shipments.'], zh: ['快速补货', '本地仓库现货，不必等海外船期。'] },
+  { en: ['Technical backup', 'Our team supports you on difficult customer enquiries.'], zh: ['技术后援', '遇到难解的客户问题，我们的团队帮您顶上。'] },
+];
+
+const steps = [
+  { en: ['Apply online', 'Fill in the form below — it takes about three minutes.'], zh: ['在线申请', '填写下方表单，大约三分钟。'] },
+  { en: ['Consultation', 'We review your area and recommend a starter range and quantity.'], zh: ['沟通评估', '我们评估您的区域，推荐首批产品组合与数量。'] },
+  { en: ['Agreement', 'Confirm your pricing tier, territory and first order.'], zh: ['签订协议', '确认价格等级、经营区域与首笔订单。'] },
+  { en: ['Start selling', 'Stock, POS materials and training arrive together.'], zh: ['开始销售', '货品、门店物料与培训同时到位。'] },
+];
+
+const bizTypes = {
+  en: ['Workshop / service centre', 'Spare parts shop', 'Fleet operator', 'Industrial / plant', 'Agriculture / plantation', 'Other'],
+  zh: ['汽车维修厂／保养中心', '汽车配件店', '车队运营商', '工业／工厂', '农业／种植园', '其他'],
+};
+---
+<Base
+  lang={lang}
+  active="dealer"
+  title={`${UI.dealerTitle[i]} — McInter World Wide`}
+  description={UI.dealerText[i]}
+  altPath={`/${other}/dealer/`}
+>
+  <header class="pagehead">
+    <div class="wrap">
+      <div class="crumb"><a href={`${base}/`}>{UI.home[i]}</a> &nbsp;›&nbsp; <b>{UI.nav.dealer[i]}</b></div>
+      <h1>{UI.dealerTitle[i]}</h1>
+      <p>{UI.dealerText[i]}</p>
+    </div>
+  </header>
+
+  <section class="s" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.dealerBenefits[i]}</div>
+          <h2>{lang === 'en' ? 'A dealership that pays for itself' : '值得投入的经销合作'}</h2>
+        </div>
+      </div>
+      <div class="pts pts-3">
+        {benefits.map((b) => (
+          <div class="pt2">
+            <h4>{b[lang][0]}</h4>
+            <p>{b[lang][1]}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.dealerSteps[i]}</div>
+          <h2>{lang === 'en' ? 'Four steps to your first order' : '四步拿到首批货'}</h2>
+        </div>
+      </div>
+      <div class="steps light">
+        {steps.map((s, n) => (
+          <div class="step">
+            <i>{n + 1}</i>
+            <h4>{s[lang][0]}</h4>
+            <p>{s[lang][1]}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="s" style="background:var(--ice);padding-top:70px">
+    <div class="wrap split split-form reverse">
+      <div class="prose">
+        <div class="kicker">{UI.dealerForm[i]}</div>
+        <h2>{lang === 'en' ? 'Tell us about your business' : '介绍一下您的业务'}</h2>
+        <p>{UI.dealerFormText[i]}</p>
+        <p style="margin-top:28px">
+          <strong style="color:var(--navy)">{UI.callUs[i]}:</strong>
+          <a href={SITE.phoneHref} style="color:var(--red);font-weight:600"> {SITE.phone}</a><br />
+          <strong style="color:var(--navy)">{UI.emailUs[i]}:</strong>
+          <a href={`mailto:${SITE.email}`} style="color:var(--red);font-weight:600"> {SITE.email}</a>
+        </p>
+        <p>
+          <a class="btn btn-n" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">{UI.whatsappUs[i]}</a>
+        </p>
+      </div>
+
+      <!-- 提交：拼成 WhatsApp 消息发给公司号码（见 FormScript.astro） -->
+      <form class="formcard f" data-enquiry data-subject={lang === 'en' ? 'Dealer application' : '经销商申请'}>
+        <div class="frow">
+          <div>
+            <label for="d-name">{UI.formName[i]} <i>*</i></label>
+            <input id="d-name" name="name" required />
+          </div>
+          <div>
+            <label for="d-company">{UI.formCompany[i]} <i>*</i></label>
+            <input id="d-company" name="company" required />
+          </div>
+        </div>
+        <div class="frow">
+          <div>
+            <label for="d-phone">{UI.formPhone[i]} <i>*</i></label>
+            <input id="d-phone" name="phone" type="tel" required />
+          </div>
+          <div>
+            <label for="d-email">{UI.formEmail[i]}</label>
+            <input id="d-email" name="email" type="email" />
+          </div>
+        </div>
+        <div class="frow">
+          <div>
+            <label for="d-loc">{UI.formLocation[i]} <i>*</i></label>
+            <input id="d-loc" name="location" required />
+          </div>
+          <div>
+            <label for="d-type">{UI.formBusinessType[i]}</label>
+            <select id="d-type" name="businessType">
+              {bizTypes[lang].map((b) => <option>{b}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="frow frow-1">
+          <div>
+            <label for="d-interest">{UI.formInterest[i]}</label>
+            <select id="d-interest" name="interest">
+              <option>{UI.allProducts[i]}</option>
+              {CATEGORIES.map((c) => <option>{c.name[lang]}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="frow frow-1">
+          <div>
+            <label for="d-msg">{UI.formMessage[i]}</label>
+            <textarea id="d-msg" name="message"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-r" type="submit">{UI.formApply[i]}</button>
+        <p class="formnote" role="status" aria-live="polite">{UI.formHint[i]}</p>
+      </form>
+    </div>
+  </section>
+  <FormScript lang={lang} />
+</Base>

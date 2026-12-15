@@ -1,0 +1,13 @@
+# 客户资料（报价、付款凭证、原始素材）与设计稿：只留本机，仓库是公开的
+/docs/
+/mockups/
+
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+.idea/
+.DS_Store

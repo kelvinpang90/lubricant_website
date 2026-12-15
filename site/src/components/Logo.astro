@@ -1,0 +1,15 @@
+---
+// 公司 Logo：McInter World Wide（客户 2026-09-28 提供，从 TL 说明书 PDF 矢量渲染）
+// plate=true 时加白色底板，用于深色背景（页脚）——logo 里的黑字在深色底上看不清
+interface Props { plate?: boolean; height?: number }
+const { plate = false, height = 68 } = Astro.props;
+---
+<span class={plate ? 'logo-img plate' : 'logo-img'}>
+  <img
+    src="/images/brand/mcinter-worldwide.png"
+    alt="McInter World Wide"
+    height={height}
+    style={`height:${height}px`}
+    width={Math.round((height * 622) / 580)}
+  />
+</span>

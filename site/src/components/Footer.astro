@@ -1,0 +1,56 @@
+---
+import type { Lang } from '../data/site';
+import { SITE } from '../data/site';
+import { CATEGORIES, APPLICATIONS } from '../data/products';
+import { UI, idx } from '../i18n/ui';
+import Logo from './Logo.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const i = idx(lang);
+const base = `/${lang}`;
+const year = new Date().getFullYear();
+---
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <Logo plate height={58} />
+        <p>{UI.footerAbout[i]}</p>
+        <p style="margin-top:14px">
+          <a href={SITE.phoneHref} style="color:#fff;font-weight:600">☎ {SITE.phone}</a><br />
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </p>
+        <a class="wa" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">{UI.whatsappUs[i]}</a>
+      </div>
+      <div>
+        <h5>{UI.nav.products[i]}</h5>
+        <ul>
+          {CATEGORIES.map((c) => (
+            <li><a href={`${base}/products/?cat=${c.id}`}>{c.name[lang]}</a></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h5>{UI.solutions[i]}</h5>
+        <ul>
+          {APPLICATIONS.map((a) => (
+            <li><a href={`${base}/products/?app=${a.id}`}>{a.name[lang]}</a></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h5>{UI.company[i]}</h5>
+        <ul>
+          <li><a href={`${base}/about/`}>{UI.nav.about[i]}</a></li>
+          <li><a href={`${base}/dealer/`}>{UI.nav.dealer[i]}</a></li>
+          <li><a href={`${base}/contact/`}>{UI.nav.contact[i]}</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bot">
+      <span>© {year} {SITE.legalName} · {lang === 'en' ? 'All rights reserved' : '版权所有'}</span>
+      <span>{UI.trademark[i]}</span>
+    </div>
+  </div>
+</footer>

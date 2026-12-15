@@ -1,0 +1,53 @@
+---
+// 表单提交走 WhatsApp：点击后把填好的内容拼成一条消息，打开 WhatsApp 让访客确认发送。
+// 之所以不用邮件转发服务（Web3Forms 之类）：那类服务要用收件邮箱注册，而公司邮箱不在我们手上。
+// 两个表单（联系页、经销商页）共用这段脚本，靠 form[data-enquiry] 挂载。
+import { SITE } from '../data/site';
+import type { Lang } from '../data/site';
+import { UI, idx } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const i = idx(lang);
+const t = { opening: UI.formOpeningWhatsapp[i], blocked: UI.formBlocked[i] };
+---
+<script is:inline define:vars={{ WHATSAPP: SITE.whatsapp, T: t }}>
+  document.querySelectorAll('form[data-enquiry]').forEach((form) => {
+    const status = form.querySelector('.formnote');
+
+    // 收集成「字段标签: 显示值」，下拉框取选项文字而不是 value（否则消息里是 tl-30 这种 slug）
+    const collect = () => {
+      const lines = [];
+      for (const el of form.elements) {
+        if (!el.name || el.type === 'submit') continue;
+        const value = el.tagName === 'SELECT' ? (el.selectedOptions[0]?.textContent || '').trim() : el.value.trim();
+        if (!value) continue;
+        const label = el.closest('div')?.querySelector('label');
+        lines.push(`${(label?.textContent || el.name).replace('*', '').trim()}: ${value}`);
+      }
+      return lines;
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const text = `${form.dataset.subject}\n\n${collect().join('\n')}`;
+      const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+      if (status) status.textContent = T.opening;
+
+      const win = window.open(url, '_blank', 'noopener');
+      // 弹窗被拦截时给一个可点的链接兜底
+      if (!win && status) {
+        status.innerHTML = '';
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = T.blocked;
+        status.append(link);
+        status.classList.add('err');
+      }
+    });
+  });
+</script>

@@ -1,0 +1,218 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { LANGS, SITE, BRANDS } from '../../data/site';
+import type { Lang } from '../../data/site';
+import { CATEGORIES, PRODUCTS, APPLICATIONS } from '../../data/products';
+import { UI, idx } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const i = idx(lang);
+const base = `/${lang}`;
+const other = lang === 'en' ? 'zh' : 'en';
+
+const segments = [
+  { id: 'auto', img: 'workshop.jpg', title: { en: 'Workshops', zh: '汽车维修厂' }, text: { en: 'Engine oils and service care that keep customers coming back.', zh: '引擎机油与保养用品，让客户一再回头。' }, rec: ['TL 117 TRUSYN 5W-40', 'TL 113 5W-30', 'TL 20'] },
+  { id: 'fleet', img: 'fleet-road.jpg', title: { en: 'Fleet Operators', zh: '车队运营商' }, text: { en: 'Longer drain intervals and lower fuel bills across every vehicle.', zh: '延长换油周期，降低整个车队的燃油开销。' }, rec: ['TL 109', 'TL 80', 'TL 10'] },
+  { id: 'industry', img: 'industry-blue.jpg', title: { en: 'Industry & Plant', zh: '工业与工厂' }, text: { en: 'Gear, hydraulic and grease solutions that cut unplanned downtime.', zh: '齿轮、液压与润滑脂方案，减少非计划停机。' }, rec: ['TL 50', 'TL 90', 'TL 221', 'TL 288'] },
+  { id: 'agri', img: 'agri-day.jpg', title: { en: 'Agriculture', zh: '农业与种植园' }, text: { en: 'Protection for tractors and plantation machinery in tough conditions.', zh: '在严苛环境下保护拖拉机与种植园机械。' }, rec: ['TL 109', 'TL 90', 'TL 221'] },
+];
+
+const featured = ['trusyn-5w40', 'trusyn-0w20', 'tl-109'].map((s) => PRODUCTS.find((p) => p.slug === s)!);
+const standards = [
+  { b: 'API SP', s: { en: 'Petrol engines', zh: '汽油引擎' } },
+  { b: 'API CK-4', s: { en: 'Heavy-duty diesel', zh: '重型柴油' } },
+  { b: 'ACEA E9', s: { en: 'European diesel', zh: '欧系柴油' } },
+  { b: 'ILSAC GF-6', s: { en: 'Fuel economy', zh: '燃油经济性' } },
+  { b: 'NLGI 2', s: { en: 'EP grease', zh: '极压润滑脂' } },
+  { b: 'TDS', s: { en: 'For every product', zh: '每款产品均有' } },
+];
+const title = lang === 'en'
+  ? 'McInter World Wide — Engine Oils, Additives & Greases for Workshops, Fleets and Industry'
+  : 'McInter World Wide — 马来西亚车行、车队与工业用引擎机油、添加剂与润滑脂';
+---
+<Base lang={lang} active="home" title={title} description={UI.heroText[i]} altPath={`/${other}/`}>
+  <header class="hero" style="background-image:url(/images/scene/oil-pour.jpg)">
+    <div class="wrap">
+      <div class="kicker">{UI.heroKicker[i]}</div>
+      <h1>{UI.heroTitle1[i]}<br /><span>{UI.heroTitle2[i]}</span></h1>
+      <p>{UI.heroText[i]}</p>
+      <div class="cta">
+        <a class="btn btn-r arrow" href={`${base}/products/`}>{UI.exploreProducts[i]}</a>
+        <a class="btn btn-w" href={`${base}/dealer/`}>{UI.becomeDealer[i]}</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <form class="finder" action={`${base}/products/`} method="get">
+      <div class="ft">
+        <div class="ttl"><i>⌕</i>{UI.finderTitle[i]}</div>
+      </div>
+      <div class="fb">
+        <div class="field f">
+          <label for="app">{UI.finderIndustry[i]}</label>
+          <select id="app" name="app">
+            {APPLICATIONS.map((a) => <option value={a.id}>{a.name[lang]}</option>)}
+          </select>
+        </div>
+        <div class="field f">
+          <label for="cat">{UI.finderType[i]}</label>
+          <select id="cat" name="cat">
+            <option value="">{UI.finderAll[i]}</option>
+            {CATEGORIES.map((c) => <option value={c.id}>{c.name[lang]}</option>)}
+          </select>
+        </div>
+        <div class="field f">
+          <label for="q">{UI.finderSearch[i]}</label>
+          <input id="q" name="q" type="search" placeholder={UI.searchPlaceholder[i]} />
+        </div>
+        <button class="btn btn-r arrow" type="submit">{UI.finderShow[i]}</button>
+      </div>
+      <div class="hint">
+        {UI.finderPopular[i]}
+        {['trusyn-5w40', 'tl-30', 'tl-221', 'tl-10'].map((s) => (
+          <a href={`${base}/products/${s}/`}><span>{PRODUCTS.find((p) => p.slug === s)!.code}</span></a>
+        ))}
+      </div>
+    </form>
+  </div>
+
+  <section class="s">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.whoWeServe[i]}</div>
+          <h2>{UI.whoWeServeTitle[i]}</h2>
+        </div>
+        <p>{UI.whoWeServeText[i]}</p>
+      </div>
+      <div class="segs">
+        {segments.map((s, n) => (
+          <div class="sc">
+            <div class="ph" style={`background-image:url(/images/scene/${s.img})`}><span>0{n + 1}</span></div>
+            <div class="b">
+              <h3>{s.title[lang]}</h3>
+              <p>{s.text[lang]}</p>
+              <div class="rec">{UI.recommended[i]} <b>{s.rec.join(' · ')}</b></div>
+              <a class="go" href={`${base}/products/?app=${s.id}`}>{UI.viewFor[i]} →</a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h3>{UI.trustedTitle[i]}<br /><span>{UI.trustedTitle2[i]}</span></h3>
+      {SITE.stats.map((s) => (
+        <div class="n">
+          <b>{s.value}<small>{s.suffix}</small></b>
+          <span>{lang === 'en' ? s.en : s.zh}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="s">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.featured[i]}</div>
+          <h2>{UI.featuredTitle[i]}</h2>
+        </div>
+        <a class="btn btn-n arrow" href={`${base}/products/`}>{UI.viewCatalogue[i]}</a>
+      </div>
+      <div class="ctabs">
+        {CATEGORIES.map((c, n) => (
+          <a class={n === 0 ? 'on' : ''} href={`${base}/products/?cat=${c.id}`}>{c.name[lang]}</a>
+        ))}
+      </div>
+      <div class="pgrid">
+        {featured.map((p) => <ProductCard product={p} lang={lang} />)}
+        <div class="promo">
+          <b>{PRODUCTS.length}</b>
+          <h4>{lang === 'en' ? UI.productsAcross[0] : UI.productsAcross[1]}</h4>
+          <p>{UI.productsAcrossText[i]}</p>
+          <a class="btn btn-r arrow" href={`${base}/products/`}>{UI.openCatalogue[i]}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-bottom:100px">
+    <div class="wrap">
+      <div class="std">
+        <div class="t">
+          <div class="kicker">{UI.qualityKicker[i]}</div>
+          <h2>{UI.qualityTitle[i]}</h2>
+          <p>{UI.qualityText[i]}</p>
+          <div class="logos">
+            {standards.map((s) => (
+              <div><b>{s.b}</b><span>{s.s[lang]}</span></div>
+            ))}
+          </div>
+        </div>
+        <div class="i"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="kicker">{UI.brandsWeCarry[i]}</div>
+          <h2>{lang === 'en' ? 'Our own brand, our own chemistry' : '自有品牌，自主配方'}</h2>
+        </div>
+      </div>
+      <div class={`brandgrid${BRANDS.length === 1 ? ' single' : ''}`}>
+        {BRANDS.map((b) => (
+          <div class={`bcard${b.placeholder ? ' ph' : ''}`}>
+            {b.logo && <img class="blogo" src={`/images/brand/${b.logo}`} alt={b.name} height="46" />}
+            <b>{b.name}</b>
+            <span>{b.tagline[lang]}</span>
+            <div class="cnt">
+              {b.id === 'tl'
+                ? `${PRODUCTS.length} ${UI.products[i]}`
+                : lang === 'en' ? 'Product list to be provided' : '产品清单待提供'}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="dealer">
+    <div class="wrap">
+      <div>
+        <div class="kicker">{UI.dealerKicker[i]}</div>
+        <h2>{UI.dealerTitle[i]}</h2>
+        <p>{UI.dealerText[i]}</p>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <a class="btn btn-r arrow" href={`${base}/dealer/`}>{UI.applyNow[i]}</a>
+          <a class="btn btn-w" href={`https://wa.me/${SITE.whatsapp}`} rel="noopener">{UI.whatsappUs[i]}</a>
+        </div>
+      </div>
+      <div class="steps">
+        {[
+          { en: ['Apply online', 'Tell us about your business and location — takes 3 minutes.'], zh: ['在线申请', '告诉我们您的业务与所在地区——3 分钟即可完成。'] },
+          { en: ['Consultation', 'We review your area and recommend a starter range.'], zh: ['沟通评估', '我们评估您的区域，推荐首批产品组合。'] },
+          { en: ['Agreement', 'Confirm pricing tier, territory and first order.'], zh: ['签订协议', '确认价格等级、区域与首笔订单。'] },
+          { en: ['Start selling', 'Receive stock, POS materials and product training.'], zh: ['开始销售', '收到货品、门店物料与产品培训。'] },
+        ].map((s, n) => (
+          <div class="step">
+            <i>{n + 1}</i>
+            <h4>{s[lang][0]}</h4>
+            <p>{s[lang][1]}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

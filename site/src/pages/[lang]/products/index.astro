@@ -1,0 +1,232 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import Packshot from '../../../components/Packshot.astro';
+import { LANGS, BRANDS } from '../../../data/site';
+import type { Lang } from '../../../data/site';
+import { CATEGORIES, PRODUCTS, APPLICATIONS, BY_CATEGORY } from '../../../data/products';
+import { UI, idx } from '../../../i18n/ui';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const i = idx(lang);
+const base = `/${lang}`;
+const other = lang === 'en' ? 'zh' : 'en';
+
+const specFilters = ['API SP', 'API CK-4', 'ACEA E9', 'ILSAC GF-6', 'NLGI 2'];
+const specCount = (s: string) =>
+  PRODUCTS.filter((p) => p.badges.some((b) => b.toUpperCase().startsWith(s.toUpperCase()))).length;
+---
+<Base
+  lang={lang}
+  active="products"
+  title={`${UI.catalogueTitle[i]} — McInter World Wide`}
+  description={UI.catalogueText[i]}
+  altPath={`/${other}/products/`}
+>
+  <header class="phead">
+    <div class="wrap">
+      <div>
+        <div class="crumb"><a href={`${base}/`}>{UI.home[i]}</a> &nbsp;›&nbsp; <b>{UI.nav.products[i]}</b></div>
+        <h1>{UI.catalogueTitle[i]}</h1>
+        <p>{UI.catalogueText[i]}</p>
+      </div>
+      <form class="bigsearch" role="search" onsubmit="return false">
+        <input
+          id="q"
+          type="search"
+          placeholder={UI.searchPlaceholder[i]}
+          aria-label={UI.search[i]}
+          style="border:0;flex:1;height:44px;background:transparent;outline:none;font:15px Inter,sans-serif"
+        />
+        <a href="#results">{UI.search[i]}</a>
+      </form>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="cat-quick">
+      <button class="cq on" type="button" data-cat="">
+        <div><b>{UI.allProducts[i]}</b><span>{PRODUCTS.length} {UI.items[i]}</span></div>
+      </button>
+      {CATEGORIES.map((c) => (
+        <button class="cq" type="button" data-cat={c.id}>
+          <Packshot product={BY_CATEGORY(c.id)[0]} lang={lang} height={48} />
+          <div><b>{c.name[lang]}</b><span>{BY_CATEGORY(c.id).length} {UI.items[i]}</span></div>
+        </button>
+      ))}
+    </div>
+
+    <div class="catalog">
+      <aside class="filters">
+        <div class="fh">
+          <button class="ftoggle" type="button" aria-expanded="false" aria-controls="filter-groups">
+            {UI.filters[i]}<span class="fcount" hidden></span><span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <a href="#" id="clear">{UI.clearAll[i]}</a>
+        </div>
+        <div id="filter-groups">
+
+        <div class="fg" hidden={BRANDS.length < 2}>
+          <h6>{UI.brand[i]}</h6>
+          {BRANDS.map((b) => (
+            <label class={`cb${b.placeholder ? ' dim' : ''}`}>
+              <input type="checkbox" name="brand" value={b.id} disabled={b.placeholder} hidden />
+              <i></i>{b.name}
+              <span>{b.id === 'tl' ? PRODUCTS.length : '—'}</span>
+            </label>
+          ))}
+        </div>
+
+        <div class="fg">
+          <h6>{UI.productType[i]}</h6>
+          {CATEGORIES.map((c) => (
+            <label class="cb">
+              <input type="checkbox" name="cat" value={c.id} hidden />
+              <i></i>{c.name[lang]}
+              <span>{BY_CATEGORY(c.id).length}</span>
+            </label>
+          ))}
+        </div>
+
+        <div class="fg">
+          <h6>{UI.application[i]}</h6>
+          {APPLICATIONS.map((a) => (
+            <label class="cb">
+              <input type="checkbox" name="app" value={a.id} hidden />
+              <i></i>{a.name[lang]}
+              <span>{PRODUCTS.filter((p) => p.apps.includes(a.id)).length}</span>
+            </label>
+          ))}
+        </div>
+
+        <div class="fg">
+          <h6>{UI.specification[i]}</h6>
+          {specFilters.map((s) => (
+            <label class="cb">
+              <input type="checkbox" name="spec" value={s} hidden />
+              <i></i>{s}
+              <span>{specCount(s)}</span>
+            </label>
+          ))}
+        </div>
+        </div>
+      </aside>
+
+      <div class="results" id="results">
+        <div class="bar">
+          <span class="count"><span id="count">{PRODUCTS.length}</span> {UI.products[i]}</span>
+          <div class="sort">{UI.sortBy[i]} <b>{UI.sortRecommended[i]}</b></div>
+        </div>
+
+        {CATEGORIES.map((c) => (
+          <section class="catgroup" data-group={c.id}>
+            <h3>{c.name[lang]}</h3>
+            <div class="rgrid">
+              {BY_CATEGORY(c.id).map((p) => <ProductCard product={p} lang={lang} showApps />)}
+            </div>
+          </section>
+        ))}
+
+        <p class="empty" id="empty" hidden>{UI.noResults[i]}</p>
+
+        <div class="expert">
+          <div>
+            <h3>{UI.needRecommendation[i]}</h3>
+            <p>{UI.needRecommendationText[i]}</p>
+          </div>
+          <a class="btn arrow" href={`${base}/contact/`}>{UI.talkExpert[i]}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // 产品筛选：纯前端，静态页面即可运行。支持 ?cat= / ?app= / ?q= 进入时预设筛选。
+  const cards = [...document.querySelectorAll<HTMLElement>('.pc')];
+  const groups = [...document.querySelectorAll<HTMLElement>('.catgroup')];
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.filters input[type=checkbox]')];
+  const search = document.getElementById('q') as HTMLInputElement | null;
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty') as HTMLElement;
+  const quick = [...document.querySelectorAll<HTMLElement>('.cq')];
+
+  const checked = (name: string) =>
+    boxes.filter((b) => b.name === name && b.checked).map((b) => b.value);
+
+  function apply() {
+    const cats = checked('cat');
+    const apps = checked('app');
+    const specs = checked('spec').map((s) => s.toUpperCase());
+    const q = (search?.value ?? '').trim().toLowerCase();
+    let shown = 0;
+
+    for (const card of cards) {
+      const cat = card.dataset.cat!;
+      const cardApps = (card.dataset.apps ?? '').split(' ');
+      const hay = card.dataset.search ?? '';
+      const ok =
+        (!cats.length || cats.includes(cat)) &&
+        (!apps.length || apps.some((a) => cardApps.includes(a))) &&
+        (!specs.length || specs.some((s) => hay.toUpperCase().includes(s))) &&
+        (!q || hay.includes(q));
+      card.hidden = !ok;
+      if (ok) shown++;
+    }
+
+    for (const g of groups) {
+      g.hidden = ![...g.querySelectorAll<HTMLElement>('.pc')].some((c) => !c.hidden);
+    }
+    count.textContent = String(shown);
+    empty.hidden = shown > 0;
+
+    for (const b of boxes) b.closest('.cb')?.classList.toggle('on', b.checked);
+    const active = boxes.filter((b) => b.checked).length;
+    if (fcount) {
+      fcount.textContent = active ? ` (${active})` : '';
+      fcount.hidden = !active;
+    }
+    for (const q2 of quick) {
+      const c = q2.dataset.cat ?? '';
+      q2.classList.toggle('on', c ? cats.length === 1 && cats[0] === c : cats.length === 0);
+    }
+  }
+
+  const aside = document.querySelector('.filters')!;
+  const toggle = document.querySelector('.ftoggle') as HTMLButtonElement | null;
+  const fcount = document.querySelector('.fcount') as HTMLElement | null;
+  toggle?.addEventListener('click', () => {
+    const open = aside.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  boxes.forEach((b) => b.addEventListener('change', apply));
+  search?.addEventListener('input', apply);
+  document.getElementById('clear')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    boxes.forEach((b) => (b.checked = false));
+    if (search) search.value = '';
+    apply();
+  });
+  quick.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const c = btn.dataset.cat ?? '';
+      boxes.filter((b) => b.name === 'cat').forEach((b) => (b.checked = !!c && b.value === c));
+      apply();
+    })
+  );
+
+  const params = new URLSearchParams(location.search);
+  for (const name of ['cat', 'app', 'spec'] as const) {
+    for (const v of params.getAll(name)) {
+      const box = boxes.find((b) => b.name === name && b.value === v);
+      if (box) box.checked = true;
+    }
+  }
+  if (params.get('q') && search) search.value = params.get('q')!;
+  apply();
+</script>

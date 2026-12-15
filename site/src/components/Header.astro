@@ -1,0 +1,63 @@
+---
+import type { Lang } from '../data/site';
+import { SITE } from '../data/site';
+import { APPLICATIONS } from '../data/products';
+import { UI, t, idx } from '../i18n/ui';
+import Logo from './Logo.astro';
+
+interface Props { lang: Lang; active?: string; altPath: string }
+const { lang, active, altPath } = Astro.props;
+const i = idx(lang);
+const base = `/${lang}`;
+const items = [
+  { key: 'home', href: `${base}/`, label: UI.nav.home[i] },
+  { key: 'about', href: `${base}/about/`, label: UI.nav.about[i] },
+  { key: 'products', href: `${base}/products/`, label: UI.nav.products[i] },
+  { key: 'dealer', href: `${base}/dealer/`, label: UI.nav.dealer[i] },
+  { key: 'contact', href: `${base}/contact/`, label: UI.nav.contact[i] },
+];
+---
+<div class="seg">
+  <div class="wrap">
+    <span class="for">{t('solutionsFor', lang)}</span>
+    <!-- 英文全称太长（宽屏也只剩几 px），细条上只用 & 前的短名，全称放 title -->
+    <div class="seglinks">
+      {APPLICATIONS.map((a) => (
+        <a href={`${base}/products/?app=${a.id}`} title={a.name[lang]}>{lang === 'en' ? a.name.en.split(' & ')[0] : a.name.zh}</a>
+      ))}
+    </div>
+    <div class="r">
+      <span><a href={SITE.phoneHref}>☎ {SITE.phone}</a></span>
+      <span class="lang-switch">
+        <a class={lang === 'en' ? 'on' : ''} href={lang === 'en' ? '#' : altPath} hreflang="en">EN</a>
+        <span>|</span>
+        <a class={lang === 'zh' ? 'on' : ''} href={lang === 'zh' ? '#' : altPath} hreflang="zh-Hans">中文</a>
+      </span>
+    </div>
+  </div>
+</div>
+
+<nav class="main">
+  <div class="wrap">
+    <a href={`${base}/`} aria-label={SITE.name}><Logo /></a>
+    <div class="menu">
+      {items.map((it) => (
+        <a class={active === it.key ? 'on' : ''} href={it.href} aria-current={active === it.key ? 'page' : undefined}>
+          {it.label}
+        </a>
+      ))}
+      <!-- 手机菜单里才显示：应用场景入口（桌面版在顶部细条上） -->
+      <div class="menu-apps">
+        <span>{t('solutionsFor', lang)}</span>
+        {APPLICATIONS.map((a) => <a href={`${base}/products/?app=${a.id}`}>{a.name[lang]}</a>)}
+      </div>
+      <a class="btn btn-r menu-cta" href={`${base}/contact/`}>{t('getQuote', lang)}</a>
+    </div>
+    <div class="right">
+      <button class="burger" type="button" aria-expanded="false" aria-label={lang === 'en' ? 'Menu' : '菜单'}>
+        <span></span>
+      </button>
+      <a class="btn btn-r" href={`${base}/contact/`}>{t('getQuote', lang)}</a>
+    </div>
+  </div>
+</nav>
